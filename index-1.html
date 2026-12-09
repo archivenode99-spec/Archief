@@ -178,6 +178,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   <div class="vh"><h1>The initiated</h1><p>Everyone in the society, ranked by seals broken.</p></div>
   <ul class="members" id="members"></ul>
   <p class="note">Sample members. A real shared member list needs a small server that tracks who is playing.</p>
+  <a class="joincard" href="https://t.me/+xAVQzblB5WswYWY8" data-group><b>The society speaks in private</b><span>Join the discussion, share theories and hear from the Entity.</span><em>Join the society →</em></a>
 </section>
 
 <style>
@@ -280,6 +281,14 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
 #drawer .it.on svg{color:var(--acc)}
 #drawer .it .cnt{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;font-weight:600;display:none;place-items:center}
 #drawer .it .cnt.on{display:grid}
+#drawer a.it{color:inherit;text-decoration:none}
+#drawer .join{margin-top:6px;border:1px solid var(--line);color:var(--acc)}
+#drawer .join svg{color:var(--acc)}
+#drawer .ext{margin-left:auto;color:var(--dim)}
+.joincard{display:block;margin-top:16px;padding:16px;border-radius:14px;border:1px solid var(--acc);background:linear-gradient(135deg,#17302a,#0f1c17);color:var(--ink);text-decoration:none;box-shadow:0 0 24px rgba(108,196,168,.12)}
+.joincard b{display:block;font-family:"Cormorant Garamond",serif;font-size:22px}
+.joincard span{display:block;color:var(--dim);font-size:14px;margin:4px 0 10px}
+.joincard em{font-style:normal;font-weight:600;color:var(--acc)}
 .dfoot{margin-top:auto;padding:14px 10px 0;font-size:13px;color:var(--dim);border-top:1px solid var(--line)}
 </style>
 <div class="scrim" id="scrim"></div>
@@ -296,6 +305,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px soli
   <button class="it" data-v="archief" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v13H4zM3 4h18v3H3zM10 11h4"/></svg>Archive</button>
   <button class="it" data-v="leden" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3 3 0 010 5.8M18 13.8c2 .6 3 2.4 3 5.2"/></svg>Members</button>
   <button class="it" data-v="profiel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><circle cx="12" cy="10" r="2.5"/></svg>My dossier</button>
+  <a class="it join" href="https://t.me/+xAVQzblB5WswYWY8" data-group><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>Join the society<span class="ext">↗</span></a>
   <div class="dfoot">Nihil obliviscitur. The archive forgets nothing.</div>
 </aside>
 
@@ -375,7 +385,7 @@ const term = document.getElementById('term');
 function renderTerminal(){
   const p = PUZZLES.find(x => !state.solved.includes(x.id));
   if (!p){
-    term.outerHTML = `<div class="done" id="term"><h2>All seals are broken</h2><p>Your fragments are in the archive. Await the next message.</p></div>`;
+    term.outerHTML = `<div class="done" id="term"><h2>All seals are broken</h2><p>Your fragments are in the archive. Await the next message.</p><a class="joincard" href="https://t.me/+xAVQzblB5WswYWY8" data-group style="text-align:left"><b>Tell the society</b><span>Share your discovery with the others.</span><em>Join the society →</em></a></div>`;
     return;
   }
   const n = PUZZLES.indexOf(p)+1;
@@ -576,6 +586,11 @@ function renderProfile(){
 document.getElementById('codename').addEventListener('change', e => {
   state.name = e.target.value.trim(); myName = state.name || tgName;
   document.getElementById('me').textContent = myName; save(); refresh(); haptic('ok');
+});
+
+document.addEventListener('click', e => {
+  const a = e.target.closest('[data-group]'); if (!a) return;
+  if (inTG && tg.openTelegramLink) { e.preventDefault(); haptic(); try { tg.openTelegramLink(a.href); } catch(err){ location.href = a.href; } }
 });
 
 function refresh(){ renderProgress(); renderList(); renderMembers(); renderInbox(); renderProfile(); }
