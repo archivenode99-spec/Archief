@@ -3,333 +3,344 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>The Archive</title>
-<meta name="claude:search" content="A secret-society Telegram Mini App: a terminal where players crack codes and riddles, a vault of unlocked fragments and personal notes, a member list with ranks, a message inbox, decoder tools (Caesar, binary, Morse) and a personal dossier with sigil and badges, reached through a side menu. Dark, with a rotating seal, scanlines and a boot sequence. Resembles an ARG or escape-room interface.">
+<title>The Unfiled</title>
+<meta name="claude:search" content="A Telegram Mini App for an investigation game called The Unfiled: players open case files of typed archive documents on aged paper, compare registers and logs, and submit recovered keys. Solved files unlock cryptic messages from the Entity, a dossier with ranks and honours, decoder tools, evidence notes and a link to a private society chat. Dark cover pages, beige paper, monospace type and red rubber stamps, like a declassified records archive.">
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: plechtig, geheimzinnig, een beetje dreigend; korte zinnen.
-   IDEA: de kluis van een genootschap — een verzegeld register met een terminal ervoor.
-   PICTURE: een groot draaiend zegel met runenring dat oplicht bij elke opgeloste code.
-   COLOUR and TYPE: inktgroen-zwart, bot-wit, kopergroen accent, zegelrood; Cormorant + Inter, mono alleen in de terminal.
-   LAYOUT: één kolom op telefoonbreedte, vaste tabbalk onderin, zegel bovenaan elk scherm. */
-:root{color-scheme:dark;--bg:#0b1310;--bg2:#111d18;--card:#15231d;--line:#25392f;--ink:#ece6d4;--dim:#9aa79e;--acc:#6cc4a8;--red:#c2382b;--safe-b:env(safe-area-inset-bottom,0px)}
+/* VOICE: bureaucratic, cold, quietly accusing; short typed lines, nothing explained twice.
+   IDEA: a records office after hours — case folders on a dark desk, typed documents on aged paper, stamps.
+   PICTURE: the open case file itself: paper sheets with headers, registers, logs and a red stamp.
+   COLOUR and TYPE: near-black desk #121212, bone paper #efe6d6, ink #1e1b16, stamp red #b0574a; IBM Plex Sans 700 + IBM Plex Mono.
+   LAYOUT: one column at phone width, cover heading, folders, paper sheets stacked; tab bar and side drawer. */
+:root{color-scheme:dark;--bg:#121212;--bg2:#1a1a19;--card:#1d1c1a;--line:#2e2c29;--ink:#e9e2d2;--dim:#9b968c;--paper:#efe6d6;--pink:#1e1b16;--pdim:#6c655a;--red:#b0574a;--safe-b:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:radial-gradient(120% 70% at 50% 0%,#17281f 0%,var(--bg) 60%) fixed,var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.18) 0 1px,transparent 1px 3px);mix-blend-mode:multiply;z-index:50}
-h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 "IBM Plex Mono",ui-monospace,monospace;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:700;line-height:1.05;margin:0;text-wrap:balance;letter-spacing:.01em}
 button,input,textarea{font:inherit;color:inherit}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+button:focus-visible,input:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--red);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-#boot{position:fixed;inset:0;z-index:40;background:#060a08;display:grid;place-items:center;padding:24px;transition:opacity .6s}
+#boot{position:fixed;inset:0;z-index:40;background:#0c0c0c;display:grid;place-items:center;padding:24px;transition:opacity .6s}
 #boot.gone{opacity:0;pointer-events:none}
-#boot pre{font:14px/1.7 "JetBrains Mono",monospace;color:var(--acc);white-space:pre-wrap;max-width:420px;width:100%;margin:0;min-height:10em}
+#boot pre{font:13px/1.8 "IBM Plex Mono",monospace;color:#cfc7b5;white-space:pre-wrap;max-width:420px;width:100%;margin:0;min-height:11em}
 #boot pre .r{color:var(--red)}
 </style>
 <div id="boot" aria-hidden="true"><pre id="bootText"></pre></div>
 
 <style>
-.app{max-width:560px;margin:0 auto;padding:16px 16px calc(96px + var(--safe-b))}
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:4px 2px 0}
-.top .who{font-size:14px;color:var(--dim);flex:1}
-.burger{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;position:relative;flex:none}
+.app{max-width:600px;margin:0 auto;padding:12px 16px calc(96px + var(--safe-b))}
+.top{display:flex;align-items:center;gap:12px;padding:4px 0 0}
+.burger{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;cursor:pointer;position:relative;flex:none}
 .burger svg{width:22px;height:22px}
-.dot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 8px var(--red);display:none}
+.dot{position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--red);display:none}
 .dot.on{display:block}
-.top .who b{color:var(--ink);font-weight:600}
-.rank{display:inline-block;font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:99px;color:var(--acc);background:#0f1c17}
-.seal{display:grid;place-items:center;margin:8px auto 4px;width:min(64vw,240px);aspect-ratio:1;position:relative}
-.seal svg{width:100%;height:100%;overflow:visible}
-.seal .ring{transform-origin:120px 120px;animation:spin 60s linear infinite}
-.seal .ring2{transform-origin:120px 120px;animation:spin 90s linear infinite reverse}
-.seal.flash .core{animation:pulse 1.2s ease-out}
-@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes pulse{0%{filter:drop-shadow(0 0 0 var(--acc))}30%{filter:drop-shadow(0 0 22px var(--acc))}100%{filter:drop-shadow(0 0 0 transparent)}}
-.progress{display:flex;justify-content:center;gap:8px;margin:4px 0 18px}
-.progress i{width:28px;height:4px;border-radius:2px;background:var(--line)}
-.progress i.on{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+.who{flex:1;font-size:13px;color:var(--dim)}
+.who b{color:var(--ink);font-weight:500}
+.rank{display:inline-block;font-size:13px;padding:2px 10px;border:1px solid var(--line);border-radius:4px;color:var(--ink);white-space:nowrap}
+.cover{text-align:center;padding:34px 0 22px}
+.cover small{display:block;font-size:13px;color:var(--dim);letter-spacing:.08em}
+.cover h1{font-size:clamp(40px,12vw,58px);color:var(--paper);margin:18px 0 10px;letter-spacing:.03em}
+.cover .rule{height:1px;background:#4a4740;max-width:420px;margin:0 auto 12px}
+.cover p{margin:0;font-size:13px;color:var(--dim)}
 </style>
 <div class="app">
   <header class="top">
     <button class="burger" id="burger" type="button" aria-label="Open menu" aria-controls="drawer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16M4 12h16M4 17h10"/></svg><i class="dot" id="burgerDot"></i></button>
     <div class="who">Signed in as <b id="me">Unknown</b></div>
-    <span class="rank" id="myRank">Novice</span>
+    <span class="rank" id="myRank">Visitor</span>
   </header>
 
-  <div class="seal" id="seal" aria-hidden="true">
-    <svg viewBox="0 0 240 240">
-      <defs>
-        <radialGradient id="g" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#1e3a2f"/><stop offset="1" stop-color="#0b1310"/></radialGradient>
-        <path id="circ" d="M120,120 m-96,0 a96,96 0 1,1 192,0 a96,96 0 1,1 -192,0"/>
-      </defs>
-      <circle cx="120" cy="120" r="116" fill="url(#g)" stroke="#25392f" stroke-width="2"/>
-      <g class="ring">
-        <text font-family="JetBrains Mono,monospace" font-size="11" fill="#6cc4a8" opacity=".75" letter-spacing="3.2">
-          <textPath href="#circ">ᚨᚱᚲᚺᛁᚹᛖ · NIHIL OBLIVISCITUR · ᛟᛗᛖᚷᚨ · CUSTODES ARCANI · ᚹᚨᛏᚲᚺ ·</textPath>
-        </text>
-      </g>
-      <g class="ring2" fill="none" stroke="#6cc4a8" stroke-opacity=".35">
-        <circle cx="120" cy="120" r="80" stroke-dasharray="2 6"/>
-        <circle cx="120" cy="120" r="74"/>
-      </g>
-      <g class="core">
-        <polygon points="120,58 174,151 66,151" fill="none" stroke="#ece6d4" stroke-width="2"/>
-        <polygon points="120,182 66,89 174,89" fill="none" stroke="#ece6d4" stroke-opacity=".4" stroke-width="1.5"/>
-        <circle cx="120" cy="120" r="22" fill="#0b1310" stroke="#c2382b" stroke-width="2.5"/>
-        <circle cx="120" cy="120" r="8" fill="#c2382b" id="eye"/>
-        <circle cx="117" cy="117" r="2.5" fill="#ece6d4" opacity=".8"/>
-      </g>
-    </svg>
+<style>
+.view{display:none;animation:in .3s ease-out}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.vh{margin:22px 0 16px}
+.vh h1{font-size:30px;color:var(--paper)}
+.vh p{margin:8px 0 0;color:var(--dim);font-size:13px}
+.folders{display:flex;flex-direction:column;gap:14px}
+.folder{position:relative;display:block;width:100%;text-align:left;cursor:pointer;border:0;padding:0;background:none}
+.folder .tab{display:inline-block;background:#c9b48d;color:#2a2318;font-size:13px;font-weight:600;padding:4px 14px 6px;border-radius:6px 6px 0 0;margin-left:14px}
+.folder .body{display:block;background:linear-gradient(180deg,#d8c49c,#cdb88e);color:#2a2318;border-radius:4px 8px 8px 8px;padding:16px 16px 14px;box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.35)}
+.folder h2{font-size:22px;color:#221c12}
+.folder .meta{display:block;font-size:13px;margin-top:6px;color:#4d4231}
+.folder .st{position:absolute;right:14px;top:34px;font:700 14px "IBM Plex Sans",sans-serif;color:var(--red);border:2px solid var(--red);padding:2px 8px;transform:rotate(-8deg);letter-spacing:.06em;opacity:.9}
+.folder.locked{cursor:default}
+.folder.locked .tab{background:#4a463f;color:#bdb6a8}
+.folder.locked .body{background:#2a2825;color:var(--dim);box-shadow:none}
+.folder.locked h2{color:#8d877b}
+.folder.locked .meta{color:#77726a}
+.progress{display:flex;justify-content:center;gap:8px;margin:0 0 18px}
+.progress i{width:32px;height:4px;background:var(--line)}
+.progress i.on{background:var(--red)}
+</style>
+<section class="view on" id="v-files">
+  <div class="cover">
+    <small>CLASSIFICATION: NOT FILED</small>
+    <h1>THE UNFILED</h1>
+    <div class="rule"></div>
+    <p>CASE: LANTERN · RECOVERED FROM: CENTRAL ARCHIVE, NODE CA-02</p>
   </div>
   <div class="progress" id="prog"></div>
+  <div class="folders" id="folders"></div>
+</section>
 
 <style>
-.view{display:none;animation:in .35s ease-out}
-.view.on{display:block}
-@keyframes in{from{opacity:0;transform:translateY(8px)}}
-.vh{margin:0 2px 14px}
-.vh h1{font-size:34px}
-.vh p{margin:6px 0 0;color:var(--dim);font-size:15px}
-.term{background:#060b09;border:1px solid var(--line);border-radius:14px;padding:16px;font-family:"JetBrains Mono",monospace;font-size:14px;box-shadow:inset 0 0 40px rgba(108,196,168,.06)}
-.term .lbl{color:var(--dim);font-size:13px}
-.term .clue{color:var(--ink);font-size:16px;margin:8px 0 14px;white-space:pre-wrap;word-break:break-word;font-family:"JetBrains Mono",monospace}
-.term .hint{color:var(--dim);font-size:13px;margin-top:10px;display:none}
-.term .hint.on{display:block}
-.inrow{display:flex;gap:8px;align-items:center;border-top:1px dashed var(--line);padding-top:12px}
-.inrow span{color:var(--acc)}
-.inrow input{flex:1;background:transparent;border:0;font-family:"JetBrains Mono",monospace;font-size:16px;text-transform:uppercase;letter-spacing:.06em;padding:10px 0;color:var(--acc)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;border:0;background:none;color:var(--dim);cursor:pointer;padding:0;font-size:13px}
+.fcover{text-align:center;padding:18px 0 22px}
+.fcover small{font-size:13px;color:var(--dim)}
+.fcover h1{font-size:clamp(26px,7vw,34px);color:var(--paper);margin:10px 0 12px}
+.fcover .rule{height:1px;background:#4a4740;margin:0 auto 10px;max-width:420px}
+.fcover p{margin:0;font-size:13px;color:#cfc7b5;line-height:1.7}
+.fcover .tag{margin-top:14px;color:var(--dim);white-space:pre-line}
+.sheet{position:relative;background:var(--paper);color:var(--pink);border-radius:2px;padding:18px 18px 16px;margin:0 0 18px;box-shadow:0 12px 28px rgba(0,0,0,.5);font-size:13px;line-height:1.65;background-image:radial-gradient(rgba(120,100,70,.06) 1px,transparent 1px);background-size:5px 5px}
+.sheet .hd,.sheet .ft{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--pdim);flex-wrap:wrap}
+.sheet .ft{margin-top:18px;border-top:1px solid rgba(0,0,0,.08);padding-top:8px}
+.sheet .bd{margin-top:16px}
+.sheet p{margin:0 0 12px}
+.sheet .kv{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:0 10px}
+.sheet .hr{border-top:1px dashed #8e8574;margin:10px 0 14px}
+.sheet .ind{padding-left:2em}
+.sheet pre{margin:0 0 12px;font:inherit;white-space:pre;overflow-x:auto;padding-bottom:4px}
+.sheet pre.log{white-space:pre-wrap;overflow-wrap:anywhere}
+.sheet .hand{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;font-size:16px;line-height:1.7;color:#2b3a55}
+.stamp{display:inline-block;font:700 20px "IBM Plex Sans",sans-serif;color:var(--red);border:3px solid var(--red);padding:2px 12px;transform:rotate(-12deg);letter-spacing:.06em;opacity:.85;margin:14px 0 0 auto}
+.stampwrap{display:flex;justify-content:flex-end;padding-right:12px}
+.diff{color:inherit}
+.submit{background:#0d0d0d;border:1px solid var(--line);border-radius:6px;padding:16px;margin-top:6px}
+.submit h3{font-size:18px;color:var(--paper)}
+.submit p{margin:6px 0 12px;color:var(--dim);font-size:13px}
+.inrow{display:flex;gap:8px;align-items:center;border:1px solid var(--line);border-radius:6px;padding:0 12px;background:#151515}
+.inrow span{color:var(--red)}
+.inrow input{flex:1;background:transparent;border:0;font-size:16px;text-transform:uppercase;letter-spacing:.08em;padding:12px 0;color:var(--paper)}
 .inrow input:focus{outline:none}
 .btns{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.btn{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:15px}
-.btn.p{background:var(--acc);color:#06100c;border-color:var(--acc)}
-.btn.g{background:transparent;color:var(--dim)}
-.msg{min-height:1.6em;margin-top:10px;font-family:"JetBrains Mono",monospace;font-size:14px}
-.msg.ok{color:var(--acc)}.msg.no{color:var(--red)}
+.btn{min-height:44px;padding:0 18px;border-radius:6px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:600;font-size:14px;color:var(--ink);text-decoration:none;display:inline-flex;align-items:center}
+.btn.p{background:var(--paper);color:#151209;border-color:var(--paper)}
+.btn.r{background:var(--red);border-color:var(--red);color:#fff}
+.msg{min-height:1.6em;margin-top:10px;font-size:13px}
+.msg.ok{color:#a8c79a}.msg.no{color:#e0786a}
 .shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.done{text-align:center;padding:28px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
-.done h2{font-size:28px;margin-bottom:6px}
-.done p{color:var(--dim);margin:0}
+.solved{display:flex;gap:14px;align-items:center;border:1px solid #4b3b36;background:#1c1513;border-radius:6px;padding:14px 16px;margin-top:6px}
+.solved .stamp{margin:0;transform:rotate(-8deg);font-size:16px;flex:none}
+.solved p{margin:0;font-size:13px;color:#cfc7b5}
+.solved b{color:var(--paper)}
+.bonus{margin-top:14px}
 </style>
-<section class="view on" id="v-terminal">
-  <div class="vh"><h1>The terminal</h1><p>Every correct code breaks a seal and adds a fragment to the archive.</p></div>
-  <div class="term" id="term"></div>
+<section class="view" id="v-file">
+  <button class="back" type="button" data-go="files">← All files</button>
+  <div id="fileBody"></div>
+</section>
+
+<style>
+.msgs{display:flex;flex-direction:column;gap:12px}
+.mail{display:block;width:100%;text-align:left;cursor:pointer;background:var(--paper);color:var(--pink);border:0;border-radius:2px;padding:14px 16px;box-shadow:0 8px 20px rgba(0,0,0,.45);font-size:13px}
+.mail .mh{display:flex;justify-content:space-between;gap:8px;color:var(--pdim)}
+.mail .mh b{color:var(--red);font-weight:600}
+.mail h2{font-size:19px;margin:6px 0 0;color:#1a160f}
+.mail .body{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed #8e8574;white-space:pre-wrap;line-height:1.7}
+.mail.open .body{display:block}
+.mail.unread{outline:2px solid var(--red);outline-offset:-2px}
+.mail.locked{cursor:default;background:#262421;color:var(--dim);box-shadow:none}
+.mail.locked h2{color:#6f6a61}
+</style>
+<section class="view" id="v-messages">
+  <div class="vh"><h1>Transmissions</h1><p>The Entity does not answer questions. It answers progress.</p></div>
+  <div class="msgs" id="inbox"></div>
 </section>
 
 <style>
 .tools{display:flex;gap:8px;margin-bottom:12px}
-.tools input{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);padding:0 14px;font-size:16px}
-.entry{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;position:relative}
-.entry.locked{opacity:.55;border-style:dashed}
+.tools input{flex:1;min-height:44px;border-radius:6px;border:1px solid var(--line);background:var(--bg2);padding:0 14px;font-size:16px}
+.entry{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:14px 16px;margin-bottom:10px;position:relative}
 .entry .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim)}
 .entry .meta .no{color:var(--red);font-weight:600}
-.entry h2{font-size:22px;margin:6px 0 4px}
-.entry p{margin:0;color:var(--ink);opacity:.9;white-space:pre-wrap;overflow-wrap:anywhere}
-.entry .del{position:absolute;top:8px;right:8px;width:36px;height:36px;border:0;background:transparent;color:var(--dim);cursor:pointer;border-radius:8px;font-size:20px}
-.empty{color:var(--dim);text-align:center;padding:20px}
-.sheet{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.6);display:none;align-items:flex-end;justify-content:center}
-.sheet.on{display:flex}
-.sheet form{width:100%;max-width:560px;background:var(--bg2);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:20px 16px calc(20px + var(--safe-b))}
-.sheet h2{font-size:26px;margin-bottom:12px}
-.sheet label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
-.sheet input,.sheet textarea{width:100%;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:12px 14px;font-size:16px}
-.sheet textarea{min-height:120px;resize:vertical}
+.entry h2{font-size:18px;margin:6px 0 4px;color:var(--paper)}
+.entry p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px}
+.entry .del{position:absolute;top:6px;right:6px;width:40px;height:40px;border:0;background:transparent;color:var(--dim);cursor:pointer;font-size:20px}
+.empty{color:var(--dim);text-align:center;padding:20px;font-size:13px}
+.sheetm{position:fixed;inset:0;z-index:30;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center}
+.sheetm.on{display:flex}
+.sheetm form{width:100%;max-width:600px;background:var(--bg2);border:1px solid var(--line);border-radius:12px 12px 0 0;padding:20px 16px calc(20px + var(--safe-b))}
+.sheetm h2{font-size:22px;margin-bottom:10px;color:var(--paper)}
+.sheetm label{display:block;font-size:13px;color:var(--dim);margin:10px 0 4px}
+.sheetm input,.sheetm textarea{width:100%;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:12px 14px;font-size:16px}
+.sheetm textarea{min-height:130px;resize:vertical}
 </style>
-<section class="view" id="v-archief">
-  <div class="vh"><h1>The archive</h1><p>Unlocked fragments and your own notes. Stored in your Telegram account.</p></div>
+<section class="view" id="v-notes">
+  <div class="vh"><h1>Evidence locker</h1><p>Your own notes and theories. Stored in your Telegram account, seen by no one else.</p></div>
   <div class="tools">
-    <input id="q" type="search" placeholder="Search the archive" aria-label="Search the archive">
+    <input id="q" type="search" placeholder="Search notes" aria-label="Search notes">
     <button class="btn p" id="addBtn" type="button">+ Note</button>
   </div>
   <div id="list"></div>
 </section>
-
-<div class="sheet" id="sheet">
+<div class="sheetm" id="sheet">
   <form id="noteForm">
-    <h2>New note</h2>
-    <label for="nt">Title</label>
-    <input id="nt" maxlength="60" required>
-    <label for="nb">Content</label>
-    <textarea id="nb" maxlength="2000" required></textarea>
-    <div class="btns"><button class="btn p" type="submit">Seal it</button><button class="btn g" type="button" id="cancel">Cancel</button></div>
+    <h2>New entry</h2>
+    <label for="nt">Title</label><input id="nt" maxlength="60" required>
+    <label for="nb">Content</label><textarea id="nb" maxlength="2000" required></textarea>
+    <div class="btns"><button class="btn p" type="submit">File it</button><button class="btn" type="button" id="cancel">Cancel</button></div>
   </form>
 </div>
 
 <style>
-.members{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
-.members li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
-.members li:first-child{border-top:0}
-.members li.me{background:#18302a}
-.av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:20px;flex:none;border:1px solid var(--line)}
-.members .n{flex:1}
-.members .n b{display:block;font-weight:600}
-.members .n small{color:var(--dim);font-size:13px}
-.members .s{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--acc);white-space:nowrap}
-.note{font-size:13px;color:var(--dim);margin:10px 2px 0}
-</style>
-<section class="view" id="v-leden">
-  <div class="vh"><h1>The initiated</h1><p>Everyone in the society, ranked by seals broken.</p></div>
-  <ul class="members" id="members"></ul>
-  <p class="note">Sample members. A real shared member list needs a small server that tracks who is playing.</p>
-  <a class="joincard" href="https://t.me/+xAVQzblB5WswYWY8" data-group><b>The society speaks in private</b><span>Join the discussion, share theories and hear from the Entity.</span><em>Join the society →</em></a>
-</section>
-
-<style>
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
-.dossier{display:grid;grid-template-columns:120px minmax(0,1fr);gap:16px;align-items:center}
-.dossier svg{width:120px;height:120px}
-.dossier label{font-size:13px;color:var(--dim)}
-.dossier input{width:100%;margin-top:4px;border-radius:10px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px;font-family:"Cormorant Garamond",serif;font-weight:700;font-size:20px}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
-.stats div{background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
-.stats b{display:block;font-family:"Cormorant Garamond",serif;font-size:28px;line-height:1;color:var(--acc)}
-.stats small{font-size:13px;color:var(--dim)}
-.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.badge{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
-.badge svg{width:36px;height:36px;flex:none}
-.badge b{display:block;font-size:14px}
-.badge small{display:block;font-size:13px;color:var(--dim);line-height:1.3}
-.badge.off{opacity:.45}
-.badge.off svg{filter:grayscale(1)}
-.sub{font-family:"Cormorant Garamond",serif;font-size:24px;margin:20px 2px 10px}
-@media(max-width:380px){.dossier{grid-template-columns:1fr;justify-items:center;text-align:center}.badges{grid-template-columns:1fr}}
-</style>
-<section class="view" id="v-profiel">
-  <div class="vh"><h1>Your dossier</h1><p>Your sigil grows with your rank. Choose the codename the society will know you by.</p></div>
-  <div class="card">
-    <div class="dossier">
-      <svg id="sigil" viewBox="0 0 200 200" aria-label="Your sigil"></svg>
-      <div><label for="codename">Codename</label><input id="codename" maxlength="24" autocomplete="off"><div class="rank" id="pRank" style="margin-top:8px">Novice</div></div>
-    </div>
-    <div class="stats" id="stats"></div>
-  </div>
-  <h2 class="sub">Honours</h2>
-  <div class="badges" id="badges"></div>
-</section>
-
-<style>
-.tool h2{font-size:24px;margin-bottom:4px}
-.tool p.d{margin:0 0 10px;color:var(--dim);font-size:14px}
-.tool textarea{width:100%;min-height:70px;border-radius:10px;border:1px solid var(--line);background:#060b09;padding:10px 12px;font:16px/1.5 "JetBrains Mono",monospace;color:var(--ink);resize:vertical}
-.out{margin-top:8px;padding:10px 12px;border-radius:10px;background:#0a1612;border:1px dashed var(--line);font:15px/1.5 "JetBrains Mono",monospace;color:var(--acc);min-height:2.6em;white-space:pre-wrap;overflow-wrap:anywhere}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin-bottom:12px}
+.tool h2{font-size:20px;color:var(--paper);margin-bottom:4px}
+.tool p.d{margin:0 0 10px;color:var(--dim);font-size:13px}
+.tool textarea{width:100%;min-height:70px;border-radius:6px;border:1px solid var(--line);background:#0d0d0d;padding:10px 12px;font-size:16px;resize:vertical}
+.out{margin-top:8px;padding:10px 12px;border-radius:6px;background:var(--paper);color:var(--pink);font-size:15px;min-height:2.6em;white-space:pre-wrap;overflow-wrap:anywhere}
 .shift{display:flex;align-items:center;gap:12px;margin-top:10px}
-.shift input{flex:1;accent-color:var(--acc);height:44px}
-.shift output{font:600 16px "JetBrains Mono",monospace;color:var(--acc);width:3ch;text-align:right}
-.all{margin-top:8px;max-height:220px;overflow:auto;font:14px/1.7 "JetBrains Mono",monospace;display:none}
+.shift input{flex:1;accent-color:var(--red);height:44px}
+.shift output{font-weight:600;width:3ch;text-align:right}
+.all{margin-top:8px;max-height:220px;overflow:auto;font-size:14px;line-height:1.7;display:none}
 .all.on{display:block}
 .all span{color:var(--dim);display:inline-block;width:3ch}
 </style>
 <section class="view" id="v-decoder">
-  <div class="vh"><h1>Decoder</h1><p>Tools of the archivists. Type or paste something and the translation appears instantly.</p></div>
+  <div class="vh"><h1>Decoder</h1><p>Office tools. They do not think for you.</p></div>
   <div class="card tool">
-    <h2>Caesar wheel</h2><p class="d">Shifts every letter by a fixed number of places.</p>
-    <textarea id="cIn" aria-label="Text for Caesar">ZDWFKHU</textarea>
+    <h2>Shift wheel</h2><p class="d">Moves every letter back a fixed number of places.</p>
+    <textarea id="cIn" aria-label="Text to shift">WKH LQGHA</textarea>
     <div class="shift"><input type="range" id="cShift" min="1" max="25" value="3" aria-label="Shift"><output id="cVal">3</output></div>
     <div class="out" id="cOut"></div>
     <div class="btns"><button class="btn" type="button" id="cAll">Show all 25</button></div>
     <div class="all" id="cList"></div>
   </div>
   <div class="card tool">
-    <h2>Binary</h2><p class="d">Zeros and ones become text, text becomes zeros and ones.</p>
-    <textarea id="bIn" aria-label="Text or binary">01001111 01001101 01000101 01000111 01000001</textarea>
-    <div class="out" id="bOut"></div>
+    <h2>Compare two copies</h2><p class="d">Paste copy 1 and copy 2. The words that differ are listed side by side.</p>
+    <textarea id="d1" aria-label="Copy 1" placeholder="Copy 1"></textarea>
+    <textarea id="d2" aria-label="Copy 2" placeholder="Copy 2" style="margin-top:8px"></textarea>
+    <div class="out" id="dOut">Differences appear here.</div>
   </div>
   <div class="card tool">
-    <h2>Morse</h2><p class="d">Dots and dashes, with / between words.</p>
-    <textarea id="mIn" aria-label="Text or Morse">.- .-. -.-. .... .. ...- .</textarea>
-    <div class="out" id="mOut"></div>
+    <h2>Binary</h2><p class="d">Zeros and ones to text, and back.</p>
+    <textarea id="bIn" aria-label="Text or binary">01001100 00101101 00110000 00110000</textarea>
+    <div class="out" id="bOut"></div>
   </div>
 </section>
 
 <style>
-.msgs{display:flex;flex-direction:column;gap:10px}
-.mail{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;text-align:left;width:100%;display:block}
-.mail.unread{border-color:var(--red);box-shadow:0 0 0 1px rgba(194,56,43,.3),0 0 18px rgba(194,56,43,.12)}
-.mail.locked{cursor:default;opacity:.5;border-style:dashed}
-.mail .mh{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--dim)}
-.mail .mh b{color:var(--red);font-weight:600}
-.mail h2{font-size:22px;margin:6px 0 0}
-.mail .body{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed var(--line);white-space:pre-wrap;font-family:"JetBrains Mono",monospace;font-size:14px;line-height:1.65}
-.mail.open .body{display:block}
+.members{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--card)}
+.members li{display:flex;align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--line)}
+.members li:first-child{border-top:0}
+.members li.me{background:#24201c}
+.av{width:40px;height:40px;border-radius:4px;display:grid;place-items:center;font:700 18px "IBM Plex Sans",sans-serif;flex:none;background:var(--paper);color:#1e1b16}
+.members .n{flex:1}
+.members .n b{display:block;font-weight:500;color:var(--paper)}
+.members .n small{color:var(--dim);font-size:13px}
+.members .s{font-size:13px;color:var(--dim);white-space:nowrap}
+.note{font-size:13px;color:var(--dim);margin:10px 2px 0}
+.joincard{display:block;margin-top:16px;padding:16px;border-radius:6px;border:1px solid var(--red);background:#1c1513;color:var(--ink);text-decoration:none}
+.joincard b{display:block;font:700 19px "IBM Plex Sans",sans-serif;color:var(--paper)}
+.joincard span{display:block;color:var(--dim);font-size:13px;margin:4px 0 10px}
+.joincard em{font-style:normal;font-weight:600;color:#e0786a}
 </style>
-<section class="view" id="v-berichten">
-  <div class="vh"><h1>Messages</h1><p>The Entity only speaks to those who break seals. A new message unlocks after every seal.</p></div>
-  <div class="msgs" id="inbox"></div>
+<section class="view" id="v-members">
+  <div class="vh"><h1>Signatories</h1><p>Everyone with access, ordered by keys recovered.</p></div>
+  <ul class="members" id="members"></ul>
+  <p class="note">Sample signatories. A real shared list needs a small server that tracks who is playing.</p>
+  <a class="joincard" href="https://t.me/+xAVQzblB5WswYWY8" data-group><b>Evidence is discussed in private</b><span>Present your findings to the others. A key only counts once you can explain it.</span><em>Join the society →</em></a>
+</section>
+
+<style>
+.dossier{display:grid;grid-template-columns:110px minmax(0,1fr);gap:16px;align-items:center}
+.idcard{width:110px;aspect-ratio:3/4;background:var(--paper);color:#1e1b16;border-radius:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;box-shadow:0 8px 20px rgba(0,0,0,.45);position:relative}
+.idcard b{font:700 40px "IBM Plex Sans",sans-serif}
+.idcard small{font-size:13px;color:var(--pdim)}
+.idcard .stamp{position:absolute;bottom:8px;right:-10px;font-size:12px;border-width:2px;padding:1px 6px;margin:0}
+.dossier label{font-size:13px;color:var(--dim)}
+.dossier input{width:100%;margin-top:4px;border-radius:6px;border:1px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px;text-transform:uppercase}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.stats div{background:var(--bg2);border:1px solid var(--line);border-radius:6px;padding:10px;text-align:center}
+.stats b{display:block;font:700 24px "IBM Plex Sans",sans-serif;color:var(--paper)}
+.stats small{font-size:13px;color:var(--dim)}
+.badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.badge{border:1px solid var(--line);border-radius:6px;padding:12px;background:var(--card)}
+.badge b{display:block;font-size:14px;color:var(--paper)}
+.badge small{display:block;font-size:13px;color:var(--dim);line-height:1.35}
+.badge.on{border-color:var(--red)}
+.badge.on b::before{content:"■ ";color:var(--red)}
+.badge.off{opacity:.5}
+.sub{font:700 20px "IBM Plex Sans",sans-serif;margin:20px 0 10px;color:var(--paper)}
+@media(max-width:380px){.dossier{grid-template-columns:1fr;justify-items:center;text-align:center}.badges{grid-template-columns:1fr}}
+</style>
+<section class="view" id="v-dossier">
+  <div class="vh"><h1>Personnel file</h1><p>Choose the codename the archive will know you by.</p></div>
+  <div class="card">
+    <div class="dossier">
+      <div class="idcard"><b id="idInit">?</b><small id="idNo">ARCH-00</small><span class="stamp" id="idStamp">VISITOR</span></div>
+      <div><label for="codename">Codename</label><input id="codename" maxlength="24" autocomplete="off"><div class="rank" id="pRank" style="margin-top:8px">Visitor</div></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <h2 class="sub">Commendations</h2>
+  <div class="badges" id="badges"></div>
 </section>
 </div>
 
 <style>
-.scrim{position:fixed;inset:0;z-index:34;background:rgba(0,0,0,.55);opacity:0;pointer-events:none;transition:opacity .25s}
+.scrim{position:fixed;inset:0;z-index:34;background:rgba(0,0,0,.6);opacity:0;pointer-events:none;transition:opacity .25s}
 .scrim.on{opacity:1;pointer-events:auto}
-#drawer{position:fixed;top:0;bottom:0;left:0;z-index:35;width:min(84vw,310px);background:linear-gradient(180deg,#132219,#0a120e);border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 12px calc(18px + var(--safe-b));overflow-y:auto;box-shadow:20px 0 40px rgba(0,0,0,.4)}
+#drawer{position:fixed;top:0;bottom:0;left:0;z-index:35;width:min(84vw,310px);background:#161615;border-right:1px solid var(--line);transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding:calc(18px + env(safe-area-inset-top,0px)) 12px calc(18px + var(--safe-b));overflow-y:auto}
 #drawer.open{transform:none}
-.dh{display:flex;gap:12px;align-items:center;padding:4px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:10px}
-.dh svg{width:48px;height:48px;flex:none}
-.dh h2{font-size:26px}
-.dh small{display:block;color:var(--dim);font-size:13px}
+.dh{padding:4px 8px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.dh small{display:block;font-size:13px;color:var(--dim)}
+.dh h2{font-size:26px;color:var(--paper);margin:6px 0 2px}
 .dgrp{font-size:13px;color:var(--dim);padding:12px 10px 4px}
-#drawer .it{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 10px;border:0;border-radius:10px;background:none;cursor:pointer;font-size:16px;text-align:left}
-#drawer .it svg{width:22px;height:22px;color:var(--dim);flex:none}
-#drawer .it.on{background:#1b3029;color:var(--acc)}
-#drawer .it.on svg{color:var(--acc)}
-#drawer .it .cnt{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;font-weight:600;display:none;place-items:center}
-#drawer .it .cnt.on{display:grid}
-#drawer a.it{color:inherit;text-decoration:none}
-#drawer .join{margin-top:6px;border:1px solid var(--line);color:var(--acc)}
-#drawer .join svg{color:var(--acc)}
+#drawer .it{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:0 10px;border:0;border-radius:6px;background:none;cursor:pointer;font-size:15px;text-align:left;color:var(--ink);text-decoration:none}
+#drawer .it svg{width:20px;height:20px;color:var(--dim);flex:none}
+#drawer .it.on{background:#24211d;color:var(--paper)}
+#drawer .it.on svg{color:var(--red)}
+#drawer .cnt{margin-left:auto;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:var(--red);color:#fff;font-size:13px;font-weight:600;display:none;place-items:center}
+#drawer .cnt.on{display:grid}
+#drawer .join{margin-top:8px;border:1px solid var(--red)}
 #drawer .ext{margin-left:auto;color:var(--dim)}
-.joincard{display:block;margin-top:16px;padding:16px;border-radius:14px;border:1px solid var(--acc);background:linear-gradient(135deg,#17302a,#0f1c17);color:var(--ink);text-decoration:none;box-shadow:0 0 24px rgba(108,196,168,.12)}
-.joincard b{display:block;font-family:"Cormorant Garamond",serif;font-size:22px}
-.joincard span{display:block;color:var(--dim);font-size:14px;margin:4px 0 10px}
-.joincard em{font-style:normal;font-weight:600;color:var(--acc)}
 .dfoot{margin-top:auto;padding:14px 10px 0;font-size:13px;color:var(--dim);border-top:1px solid var(--line)}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(14,14,14,.95);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+nav.tabs div{max-width:600px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
+nav.tabs button{min-height:62px;background:none;border:0;color:var(--dim);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;position:relative}
+nav.tabs button svg{width:22px;height:22px}
+nav.tabs button.on{color:var(--paper)}
+nav.tabs button.on svg{color:var(--red)}
 </style>
 <div class="scrim" id="scrim"></div>
 <aside id="drawer" aria-label="Menu" aria-hidden="true">
-  <div class="dh">
-    <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="#0b1310" stroke="#25392f" stroke-width="2"/><polygon points="24,10 36,31 12,31" fill="none" stroke="#ece6d4" stroke-width="1.6"/><circle cx="24" cy="24" r="5" fill="#c2382b"/></svg>
-    <div><h2>The Archive</h2><small id="dWho">Novice</small></div>
-  </div>
-  <div class="dgrp">Game</div>
-  <button class="it on" data-v="terminal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Terminal</button>
-  <button class="it" data-v="berichten" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg>Messages<span class="cnt" id="unread">0</span></button>
+  <div class="dh"><small>CLASSIFICATION: NOT FILED</small><h2>THE UNFILED</h2><small id="dWho">Visitor</small></div>
+  <div class="dgrp">Investigation</div>
+  <button class="it on" data-v="files" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h6l2 2h10v11H3z"/></svg>Case files</button>
+  <button class="it" data-v="messages" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg>Transmissions<span class="cnt" id="unread">0</span></button>
   <button class="it" data-v="decoder" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4"/><path d="M12 3.5v4M12 16.5v4M3.5 12h4M16.5 12h4"/></svg>Decoder</button>
-  <div class="dgrp">Society</div>
-  <button class="it" data-v="archief" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v13H4zM3 4h18v3H3zM10 11h4"/></svg>Archive</button>
-  <button class="it" data-v="leden" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3 3 0 010 5.8M18 13.8c2 .6 3 2.4 3 5.2"/></svg>Members</button>
-  <button class="it" data-v="profiel" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><circle cx="12" cy="10" r="2.5"/></svg>My dossier</button>
+  <button class="it" data-v="notes" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h5"/></svg>Evidence locker</button>
+  <div class="dgrp">Office</div>
+  <button class="it" data-v="members" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3 3 0 010 5.8M18 13.8c2 .6 3 2.4 3 5.2"/></svg>Signatories</button>
+  <button class="it" data-v="dossier" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="3" width="16" height="18" rx="1"/><circle cx="12" cy="10" r="3"/><path d="M8 17c.8-1.8 2.2-2.6 4-2.6s3.2.8 4 2.6"/></svg>Personnel file</button>
   <a class="it join" href="https://t.me/+xAVQzblB5WswYWY8" data-group><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 10h8M8 13h5"/></svg>Join the society<span class="ext">↗</span></a>
-  <div class="dfoot">Nihil obliviscitur. The archive forgets nothing.</div>
+  <div class="dfoot">Some things were never meant to be found.</div>
 </aside>
-
-<style>
-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:rgba(9,16,13,.94);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
-nav div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr)}
-nav button{min-height:62px;background:none;border:0;color:var(--dim);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:500}
-nav button svg{width:22px;height:22px}
-nav button.on{color:var(--acc)}
-</style>
-<nav aria-label="Main menu"><div>
-  <button class="on" data-v="terminal" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>Terminal</button>
-  <button data-v="archief" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h16v13H4zM3 4h18v3H3zM10 11h4"/></svg>Archive</button>
-  <button data-v="leden" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M16 5.5a3 3 0 010 5.8M18 13.8c2 .6 3 2.4 3 5.2"/></svg>Members</button>
+<nav class="tabs" aria-label="Main menu"><div>
+  <button class="on" data-v="files" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h6l2 2h10v11H3z"/></svg>Files</button>
+  <button data-v="messages" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 7l9 6 9-6"/></svg>Transmissions</button>
+  <button data-v="notes" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h5"/></svg>Evidence</button>
 </div></nav>
 
 <script>
 {
 const tg = window.Telegram && window.Telegram.WebApp;
 const inTG = !!(tg && tg.initData);
-if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#0b1310'); tg.setBackgroundColor && tg.setBackgroundColor('#0b1310'); } catch(e){} }
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#121212'); tg.setBackgroundColor && tg.setBackgroundColor('#121212'); } catch(e){} }
 const haptic = t => { try { if (inTG) t==='ok'||t==='no' ? tg.HapticFeedback.notificationOccurred(t==='ok'?'success':'error') : tg.HapticFeedback.impactOccurred('light'); } catch(e){} };
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* Opslag: Telegram CloudStorage in Telegram, anders localStorage, anders geheugen */
+/* Storage: Telegram CloudStorage inside Telegram, otherwise localStorage, otherwise memory */
 const mem = {};
 const useCloud = inTG && tg.CloudStorage && (!tg.isVersionAtLeast || tg.isVersionAtLeast('6.9'));
 const store = {
@@ -342,275 +353,282 @@ const store = {
     try { localStorage.setItem(k, v); } catch(e){ mem[k] = v; } res();
   });}
 };
-const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const KEY = 'unfiled_v1';
+const state = { keys:[], bonus:false, notes:[], read:[], used:false, name:'', tries:{} };
+const save = () => store.set(KEY, JSON.stringify(state));
 
-/* Raadsels: antwoorden staan alleen als SHA-256 in de code */
-const PUZZLES = [
-  { id:'p1', title:'The first seal', clue:'ZDWFKHU', label:'Intercepted message. The key is three steps back.', hint:'Shift every letter 3 places back in the alphabet (Caesar).', hash:'1dc316c29ea0d3a29d294accf4f0d4ea30328c26c275bdd61162366127c66fbd',
-    frag:{ title:'Fragment I · The Watcher', body:'Whoever guards the door also guards what lies behind it. The Watcher never sleeps, but he only speaks to those who know the right words.' } },
-  { id:'p2', title:'The second seal', clue:'I have cities, but no houses.\nForests, but no trees.\nWater, but no fish.\nWhat am I?', label:'Riddle from the old register.', hint:'You unfold me when you are lost.', hash:'4cf644d78bfc298f26ba4c170c7a1c04c3d1388e09fdd02534f23433a9a8f227',
-    frag:{ title:'Fragment II · The Map', body:'There are seven points on the back of the map. Three have been found. The rest lie where the water meets the city.' } },
-  { id:'p3', title:'The final seal', clue:'01001111 01001101 01000101\n01000111 01000001', label:'Signal picked up on an empty frequency.', hint:'Each group of eight is one letter in ASCII.', hash:'f77ebc83d4ee51886072e270fbdcac1df96aac78cdcd2ad96a833a9e9f599fe2',
-    frag:{ title:'Fragment III · Omega', body:'The end is a beginning. Whoever reads this is no longer a novice. Await the next message from the Entity.' } }
-];
-const RANKS = ['Novice','Initiate','Watcher','Archivist'];
-const SAMPLE = [
-  { name:'Nightraven', solved:3, col:'#c2382b' },
-  { name:'Vesper', solved:3, col:'#6cc4a8' },
-  { name:'The Cartographer', solved:2, col:'#b89b5e' },
-  { name:'Ignis', solved:1, col:'#7a8fd6' },
-  { name:'Mira', solved:1, col:'#d07aa8' },
-  { name:'Silent Guest', solved:0, col:'#8b958f' }
-];
+/* ---------- Case files (player versions) ---------- */
+const sheet = (hdL, hdR, body, ftL, stamp) => `<article class="sheet"><div class="hd"><span>${hdL}</span><span>${hdR}</span></div><div class="bd">${body}</div>${stamp?`<div class="stampwrap"><span class="stamp">${stamp}</span></div>`:''}<div class="ft"><span>${ftL}</span><span>SOME THINGS WERE NEVER MEANT TO BE FOUND.</span></div></article>`;
+const reportBody = (copy, w) => `
+<p>PROJECT LANTERN<br>CONDITION REPORT — STORAGE SECTION FINAL</p>
+<div class="kv"><span>REF:</span><span>L-017</span><span>DATE:</span><span>13 OCTOBER 2004</span><span>PAGES:</span><span>13</span><span>COPY:</span><span>${copy} OF 2</span></div>
+<div class="hr"></div>
+<p>This report describes the ${w[0]} condition of the final storage section prior to transfer. Shelves 03 to 08 were inspected on the morning of 13 October. Each shelf was inspected ${w[1]} and its contents counted twice.</p>
+<p>Air humidity remained ${w[2]} throughout the day. Temperature was ${w[3]} at 18 °C by the climate unit. No ${w[4]} of damp, mould or insect damage was found.</p>
+<p>The ${w[5]} of shelf 06 were reported loose and repaired the same afternoon. Boxes were ${w[6]} with archive tape and labelled by reference. A ${w[7]} count confirmed six records in the section. Records were ${w[8]} against the inventory list one by one. Page counts were ${w[9]} to the register by ARCH-03. Shelf 09 was ${w[10]} used.</p>
+<p>Remarks:<br>${w[11]} copies of this report are not permitted. ${w[12]} changes to the shelf map must be reported to ARCH-03. ${w[13]} to the section must be accompanied by a signatory. ${w[14]} staff have no access to shelf 06. ${w[15]} keys have been withdrawn. ${w[16]} of records requires two signatures. ${w[17]} statements about this section are not to be trusted.</p>
+<p>PAGE 1 OF 13<br>CLEARANCE: U-4</p>`;
 
-const state = { solved:[], notes:[], hints:[], read:[], used:false, name:'' };
+const FILES = [
+  { id:'f1', no:'001', title:'THE MISSING INDEX', case:'LANTERN/001', docs:'4 DOCUMENTS (A–D)', from:'CENTRAL ARCHIVE, NODE CA-02',
+    tag:'YOU WERE NEVER SUPPOSED TO FIND THE INDEX.', keyName:'KEY 01',
+    hashes:['aaf6d697e32da1966eb9bca309cc827777ab30112ba4f2477770b24c6c889138','516c5dcbea209db3160a76cac198caf13af50b0f3951fa985c7adae78392fbbb','cf801b42b9f66fa2331273100f15e22f1931bc7d2309ea4ca44c4bd78900ca3c'],
+    bonus:{ label:'There is a motto that does not appear in any document.', hash:'bb70172b124e81b215a9d7874a404f452a4b12eab17c904bb0e81d03dd07c2b2' },
+    html: () => [
+      sheet('THE UNFILED // CASE LANTERN/001','DOCUMENT A',`
+<p>PROJECT LANTERN<br>OFFICE OF RECORDS CONTINUITY</p><p>INTERNAL NOTICE</p>
+<div class="kv"><span>DATE:</span><span>14 OCTOBER 2004 · TIME: 09:15</span><span>REF:</span><span>L-00</span><span>TO:</span><span>ALL ARCHIVE STAFF</span><span>CC:</span><span>ARCH-03, ARCH-07</span></div>
+<div class="hr"></div>
+<p>Following the closure of Project Lantern, all active records were transferred to the central archive this morning.</p>
+<p>The transfer was completed in accordance with the original inventory.</p>
+<p class="ind">No files were removed.<br>No files were added.</p>
+<p>The central register is complete and correct.</p>
+<p>All discrepancies identified after the transfer should be considered administrative errors and must not be reported outside this office.</p>
+<p>END OF DOCUMENT</p>`,'REF: L-00 // PAGE 1 OF 1','ARCHIVED'),
+      sheet('CENTRAL ARCHIVE // STORAGE REGISTER // EXTRACT','DOCUMENT B',`
+<p>CENTRAL ARCHIVE — STORAGE REGISTER<br>SECTION: LANTERN / FINAL<br>DATE RECEIVED: 14.10.2004</p>
+<pre>REFERENCE  SHELF  PAGES  ENTERED BY
+L-014      03     12     ARCH-03
+L-015      04     08     ARCH-03
+L-016      05     16     ARCH-03
+L-018      07     11     ARCH-03
+L-019      08     09     ARCH-03
+L-020      09     14     ARCH-07</pre>
+<p>ENTRIES IN SECTION: 06<br>STATUS: RECONCILED</p>`,'CASE LANTERN/001','RECEIVED'),
+      sheet('HANDWRITTEN // AUTHOR UNKNOWN','DOCUMENT C',`
+<div class="hand"><p>The inventory was complete when I signed it.</p><p>Six entries in the final section —<br>the last of them on shelf eight.</p><p>There were only five in the box when it arrived.</p><p>Someone changed the shelves after I signed.<br>Not before. After.</p><p>Don't trust the numbers on the files.<br>Trust the shelves.</p><p>— M.</p></div>`,'CASE LANTERN/001'),
+      sheet('AUTOMATED RECORD // NODE CA-02','DOCUMENT D',`
+<p>LANTERN TRANSFER SERVICE v2.3 · NODE CA-02<br>SESSION 4417-ARC · 14.10.2004</p>
+<div class="hr"></div>
+<pre class="log">08:41:12  INVENTORY LOCKED   SIGNATORY: ARCH-03
+08:41:12  RECORD COUNT: 06
+08:43:09  SHELF MAP UPDATED  USER: ARCH-07
+08:43:09  CHANGES: 1
+08:47:31  TRANSFER CONFIRMED
+08:51:04  RECEIVED COUNT: 05
+08:51:04  TRANSFER STATUS: COMPLETE
+08:58:40  REGISTER: MANUAL ENTRY  USER: ARCH-07
+08:58:41  RECORD COUNT: 06
+08:58:41  DISCREPANCIES: NONE
+09:02:15  LOG EXPORTED</pre>
+<div class="hr"></div>
+<p>TRACE: 9mT5SAkemB8<br>END OF LOG</p>`,'CASE LANTERN/001')
+    ].join('') },
+  { id:'f2', no:'002', title:'THE DUPLICATE', case:'LANTERN/002', docs:'2 DOCUMENTS (A–B)', from:'CENTRAL ARCHIVE, NODE CA-02', requires:'f1',
+    tag:'SAME REFERENCE. SAME DATE. DIFFERENT TRUTH.\nONE OF THESE WAS NEVER MEANT TO SURVIVE.', keyName:'KEY 02',
+    hashes:['cf4fdb5e81c5eaa1a307570c5b9ac44ddf459fd778616f88f186ef542b040608','fd2d81b35b9ee71c3b1dc23464222bb2c4a1aa0905d68610a22d5eaca4d2b5a2','771b4ff0208e551a243af28c663945d66709580b6386bb8e5434c97583a38f31'],
+    html: () => [
+      sheet('THE UNFILED // CASE LANTERN/002','DOCUMENT A', reportBody(1,['overall','carefully','stable at 41%','held','trace','brackets','sealed','brief','checked','noted','never','Photo','Any','Guests','Temporary','Spare','Removal','Verbal']),'REF: L-017 // COPY 1 OF 2'),
+      sheet('THE UNFILED // CASE LANTERN/002','DOCUMENT B', reportBody(2,['main','accurately','acceptable at 47%','fixed','evidence','joints','fastened','quick','examined','added','not','Xerox','Unauthorised','Visitors','Junior','Extra','Transfer','Witness']) +
+        `<div class="hand" style="margin-top:14px"><p>Where they differ, read only the beginning.<br>Then count the pages —<br>the real ones, in the order I signed them.</p><p>— M.</p></div>`,'REF: L-017 // COPY 2 OF 2')
+    ].join('') },
+  { id:'f3', no:'003', title:'██████████', case:'LANTERN/003', requires:'f2', sealed:true }
+];
+const isOpen = f => !f.requires || state.keys.includes(f.requires);
+const RANKS = ['Visitor','Clerk','Investigator','Unfiled'];
+const rankOf = n => RANKS[Math.min(n, RANKS.length-1)];
+const score = () => state.keys.length + (state.bonus ? 1 : 0);
+
 const user = (inTG && tg.initDataUnsafe && tg.initDataUnsafe.user) || null;
 const tgName = user ? (user.username ? '@'+user.username : user.first_name) : 'Unknown';
 let myName = tgName;
-document.getElementById('me').textContent = myName;
 
 async function sha(s){
   const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s));
   return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
 }
-const save = () => store.set('archief_v1', JSON.stringify(state));
+const norm = s => s.toUpperCase().replace(/[^A-Z0-9]/g,'');
 
-function renderProgress(){
-  document.getElementById('prog').innerHTML = PUZZLES.map(p => `<i class="${state.solved.includes(p.id)?'on':''}"></i>`).join('');
-  document.getElementById('myRank').textContent = RANKS[Math.min(state.solved.length, RANKS.length-1)];
-  document.getElementById('eye').setAttribute('fill', state.solved.length===PUZZLES.length ? '#6cc4a8' : '#c2382b');
-}
-
-const term = document.getElementById('term');
-function renderTerminal(){
-  const p = PUZZLES.find(x => !state.solved.includes(x.id));
-  if (!p){
-    term.outerHTML = `<div class="done" id="term"><h2>All seals are broken</h2><p>Your fragments are in the archive. Await the next message.</p><a class="joincard" href="https://t.me/+xAVQzblB5WswYWY8" data-group style="text-align:left"><b>Tell the society</b><span>Share your discovery with the others.</span><em>Join the society →</em></a></div>`;
-    return;
-  }
-  const n = PUZZLES.indexOf(p)+1;
-  document.getElementById('term').innerHTML = `
-    <div class="lbl">&gt; SEAL ${n}/${PUZZLES.length} · ${esc(p.label)}</div>
-    <div class="clue">${esc(p.clue)}</div>
-    <form class="inrow" id="af"><span>&gt;</span><input id="ans" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="enter code" aria-label="Answer"></form>
-    <div class="btns"><button class="btn p" type="submit" form="af">Decrypt</button><button class="btn g" type="button" id="hb">Hint</button></div>
-    <div class="hint" id="hint">${esc(p.hint)}</div>
-    <div class="msg" id="msg"></div>`;
-  document.getElementById('hb').onclick = () => { document.getElementById('hint').classList.add('on'); haptic(); if (!state.hints.includes(p.id)) { state.hints.push(p.id); save(); } };
-  document.getElementById('af').onsubmit = async e => {
-    e.preventDefault();
-    const raw = document.getElementById('ans').value.toUpperCase().replace(/[^A-Z0-9]/g,'');
-    const msg = document.getElementById('msg');
-    if (!raw) return;
-    let ok = false;
-    try { ok = (await sha(raw)) === p.hash; } catch(err){ msg.className='msg no'; msg.textContent='Encryption not available in this browser.'; return; }
-    if (ok){
-      haptic('ok');
-      msg.className='msg ok'; msg.textContent='SEAL BROKEN. Fragment added to the archive.';
-      state.solved.push(p.id); await save();
-      const s = document.getElementById('seal'); s.classList.remove('flash'); void s.offsetWidth; s.classList.add('flash');
-      refresh();
-      setTimeout(renderTerminal, 1600);
-    } else {
-      haptic('no');
-      msg.className='msg no'; msg.textContent='ACCESS DENIED.';
-      const t = document.getElementById('term'); t.classList.remove('shake'); void t.offsetWidth; t.classList.add('shake');
-    }
-  };
-}
-
-function renderList(){
-  const q = document.getElementById('q').value.trim().toLowerCase();
-  const frags = PUZZLES.map((p,i) => state.solved.includes(p.id)
-    ? { kind:'frag', no:'Seal '+(i+1), title:p.frag.title, body:p.frag.body }
-    : { kind:'locked', no:'Seal '+(i+1), title:'Sealed', body:'Solve the riddle in the terminal to open this fragment.' });
-  const notes = state.notes.map(n => ({ kind:'note', id:n.id, no:'Note', date:n.date, title:n.title, body:n.body }));
-  const all = [...notes, ...frags].filter(x => !q || (x.title+' '+x.body).toLowerCase().includes(q));
-  const el = document.getElementById('list');
-  el.innerHTML = all.length ? all.map(x => `
-    <article class="entry ${x.kind==='locked'?'locked':''}">
-      <div class="meta"><span class="no">${esc(x.no)}</span><span>${x.date?esc(x.date):''}</span></div>
-      <h2>${esc(x.title)}</h2><p>${esc(x.body)}</p>
-      ${x.kind==='note'?`<button class="del" type="button" data-del="${esc(x.id)}" aria-label="Delete note">×</button>`:''}
-    </article>`).join('') : `<div class="empty">Nothing found in the archive.</div>`;
-}
-document.getElementById('q').addEventListener('input', renderList);
-document.getElementById('list').addEventListener('click', async e => {
-  const id = e.target.closest('[data-del]')?.dataset.del; if (!id) return;
-  state.notes = state.notes.filter(n => n.id !== id); await save(); refresh(); haptic();
-});
-
-const sheet = document.getElementById('sheet');
-document.getElementById('addBtn').onclick = () => { sheet.classList.add('on'); setTimeout(()=>document.getElementById('nt').focus(), 50); };
-document.getElementById('cancel').onclick = () => sheet.classList.remove('on');
-sheet.addEventListener('click', e => { if (e.target === sheet) sheet.classList.remove('on'); });
-document.getElementById('noteForm').onsubmit = async e => {
-  e.preventDefault();
-  const t = document.getElementById('nt'), b = document.getElementById('nb');
-  const d = new Date();
-  state.notes.unshift({ id:String(Date.now()), title:t.value.trim(), body:b.value.trim(), date:d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'}) });
-  await save(); t.value=''; b.value=''; sheet.classList.remove('on'); refresh(); haptic('ok');
-};
-
-function renderMembers(){
-  const me = { name:myName+' (you)', solved:state.solved.length, col:'#ece6d4', me:true };
-  const list = [...SAMPLE, me].sort((a,b) => b.solved - a.solved || (b.me?1:0)-(a.me?1:0));
-  document.getElementById('members').innerHTML = list.map(m => `
-    <li class="${m.me?'me':''}">
-      <div class="av" style="color:${m.col};background:${m.col}1a">${esc(m.name.replace('@','').charAt(0).toUpperCase())}</div>
-      <div class="n"><b>${esc(m.name)}</b><small>${RANKS[Math.min(m.solved,RANKS.length-1)]}</small></div>
-      <div class="s">${m.solved}/${PUZZLES.length} seals</div>
-    </li>`).join('');
-}
-
-/* Navigation: tab bar and side menu share one function */
-const drawer = document.getElementById('drawer'), scrim = document.getElementById('scrim');
-function setDrawer(open){
-  drawer.classList.toggle('open', open); scrim.classList.toggle('on', open);
-  drawer.setAttribute('aria-hidden', String(!open));
-  if (open) haptic();
-}
-function go(v){
-  document.querySelectorAll('nav button, #drawer .it').forEach(x => x.classList.toggle('on', x.dataset.v===v));
-  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id==='v-'+v));
-  setDrawer(false); window.scrollTo(0,0); haptic();
-}
-document.querySelectorAll('nav button, #drawer .it').forEach(b => b.onclick = () => go(b.dataset.v));
-document.getElementById('burger').onclick = () => setDrawer(true);
-scrim.onclick = () => setDrawer(false);
-document.addEventListener('keydown', e => { if (e.key==='Escape') setDrawer(false); });
-let sx = null;
-document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive:true });
-document.addEventListener('touchend', e => {
-  if (sx === null) return; const dx = e.changedTouches[0].clientX - sx;
-  if (dx < -60 && drawer.classList.contains('open')) setDrawer(false);
-  if (dx > 70 && sx < 30) setDrawer(true);
-  sx = null;
-}, { passive:true });
-
-/* Messages from the Entity: unlock per broken seal */
-const MESSAGES = [
-  { id:'m0', at:0, subject:'You have been seen', body:'We found you before you found us.\n\nThe terminal is open. Three seals keep the archive shut. Break them, and you will hear what others cannot.\n\n— E.' },
-  { id:'m1', at:1, subject:'About the Watcher', body:'The first seal has fallen. Good.\n\nThe Watcher has written down your name. That is not a threat. Not yet.\n\nTip: those who use the decoder need not guess.\n\n— E.' },
-  { id:'m2', at:2, subject:'Seven points', body:'You have seen the map. Three points are already ours.\n\nThe final seal speaks in zeros and ones. Listen to the silence between the signals.\n\n— E.' },
-  { id:'m3', at:3, subject:'Welcome, Archivist', body:'All seals are broken.\n\nYou are one of us now. Keep what you know in the archive, and tell no one who does not deserve it.\n\nThe next chapter begins soon.\n\n— E.' }
-];
-const unlocked = () => MESSAGES.filter(m => state.solved.length >= m.at);
-function renderInbox(){
-  const n = state.solved.length;
-  document.getElementById('inbox').innerHTML = MESSAGES.slice().reverse().map(m => {
-    if (n < m.at) return `<div class="mail locked"><div class="mh"><b>Encrypted</b><span>${m.at-n} more seal${m.at-n>1?'s':''}</span></div><h2>▒▒▒▒▒ ▒▒▒ ▒▒▒▒▒▒</h2></div>`;
-    const unread = !state.read.includes(m.id);
-    return `<button type="button" class="mail ${unread?'unread':''}" data-m="${m.id}"><div class="mh"><b>The Entity</b><span>${unread?'New':'Read'}</span></div><h2>${esc(m.subject)}</h2><div class="body">${esc(m.body)}</div></button>`;
+/* ---------- Files list ---------- */
+function renderFolders(){
+  $('prog').innerHTML = FILES.filter(f=>!f.sealed).map(f => `<i class="${state.keys.includes(f.id)?'on':''}"></i>`).join('');
+  $('folders').innerHTML = FILES.map(f => {
+    const open = isOpen(f) && !f.sealed, done = state.keys.includes(f.id);
+    if (!open) return `<div class="folder locked"><span class="tab">FILE ${f.no}</span><span class="body"><h2>${f.sealed ? f.title : esc(f.title)}</h2><span class="meta">${f.sealed ? 'AWAITING TRANSFER' : 'SEALED — RECOVER THE PREVIOUS KEY'}</span></span></div>`;
+    return `<button type="button" class="folder" data-file="${f.id}"><span class="tab">FILE ${f.no}</span><span class="body"><h2>${esc(f.title)}</h2><span class="meta">CASE: ${f.case} · ${f.docs}</span><span class="meta">STATUS: ${done?'RECLASSIFIED':'OPEN'}</span></span>${done?'<span class="st">SOLVED</span>':''}</button>`;
   }).join('');
-  const u = unlocked().filter(m => !state.read.includes(m.id)).length;
-  const c = document.getElementById('unread'); c.textContent = u; c.classList.toggle('on', u>0);
-  document.getElementById('burgerDot').classList.toggle('on', u>0);
 }
-document.getElementById('inbox').addEventListener('click', e => {
+$('folders').addEventListener('click', e => { const b = e.target.closest('[data-file]'); if (b) openFile(b.dataset.file); });
+
+/* ---------- File detail ---------- */
+let current = null;
+function openFile(id){
+  current = FILES.find(f => f.id === id); if (!current || !isOpen(current)) return;
+  renderFile(); go('file', true);
+}
+function renderFile(){
+  const f = current, done = state.keys.includes(f.id);
+  let h = `<div class="fcover"><small>CLASSIFICATION: NOT FILED</small><h1>FILE ${f.no} — ${esc(f.title)}</h1><div class="rule"></div>
+    <p>CASE: ${f.case}<br>STATUS: ${done?'RECLASSIFIED':'OPEN'}<br>CONTENTS: ${f.docs}<br>RECOVERED FROM: ${f.from}</p><p class="tag">${esc(f.tag)}</p></div>` + f.html();
+  h += done
+    ? `<div class="solved"><span class="stamp">SOLVED</span><p><b>${f.keyName} recovered.</b><br>A transmission has been filed. Present your evidence in the society — a key only counts once you can explain it.</p></div>`
+    : `<form class="submit" id="kf"><h3>Submit ${f.keyName}</h3><p>Enter the key this file is hiding.</p>
+        <div class="inrow"><span>&gt;</span><input id="ans" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="enter key" aria-label="Key"></div>
+        <div class="btns"><button class="btn p" type="submit">Submit key</button></div><div class="msg" id="msg"></div></form>`;
+  if (f.bonus) h += state.bonus
+    ? `<div class="solved bonus"><span class="stamp">BONUS</span><p><b>Motto recovered.</b><br>What does not shine, does not exist.</p></div>`
+    : `<form class="submit bonus" id="bf"><h3>Bonus</h3><p>${esc(f.bonus.label)}</p>
+        <div class="inrow"><span>&gt;</span><input id="bans" autocomplete="off" spellcheck="false" placeholder="enter motto" aria-label="Motto"></div>
+        <div class="btns"><button class="btn" type="submit">Submit motto</button></div><div class="msg" id="bmsg"></div></form>`;
+  $('fileBody').innerHTML = h;
+  const kf = $('kf'); if (kf) kf.onsubmit = e => check(e, f.hashes, 'ans', 'msg', 'kf', f.id, async () => { state.keys.push(f.id); });
+  const bf = $('bf'); if (bf) bf.onsubmit = e => check(e, [f.bonus.hash], 'bans', 'bmsg', 'bf', 'bonus', async () => { state.bonus = true; });
+}
+async function check(e, hashes, inId, msgId, formId, tryId, onOk){
+  e.preventDefault();
+  const v = norm($(inId).value), msg = $(msgId); if (!v) return;
+  let ok = false;
+  try { ok = hashes.includes(await sha(v)); } catch(err){ msg.className='msg no'; msg.textContent='Verification unavailable in this browser.'; return; }
+  if (ok){
+    haptic('ok'); msg.className='msg ok'; msg.textContent='KEY ACCEPTED. FILE RECLASSIFIED.';
+    await onOk(); await save(); refresh();
+    setTimeout(() => { renderFile(); window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'}); }, 1200);
+  } else {
+    haptic('no'); state.tries[tryId] = (state.tries[tryId]||0)+1; save();
+    msg.className='msg no'; msg.textContent='REJECTED. THIS DISCREPANCY HAS BEEN LOGGED.';
+    const f = $(formId); f.classList.remove('shake'); void f.offsetWidth; f.classList.add('shake');
+  }
+}
+
+/* ---------- Transmissions from the Entity ---------- */
+const MESSAGES = [
+  { id:'m0', unlock:() => true, subject:'NOT FILED', body:'You have been granted access you were never meant to have.\n\nOn 14 October 2004 a register was reconciled. Six entries. Status: complete.\n\nPaper is patient. It waits for someone to count it again.\n\nStart with the index.\n\n— E.' },
+  { id:'m1', unlock:() => state.keys.includes('f1'), subject:'RE: LANTERN/001 — RECLASSIFIED', body:'Shelf 06 remembers.\n\nThe register says six. The box said five. One signature came before the change, the other after it. A memo was written to make sure nobody counted twice.\n\nYou counted twice.\n\nL-017 did not vanish. It was copied. Twice. Only one copy was supposed to survive the morning.\n\nFile 002 is open.\n\n— E.' },
+  { id:'mb', unlock:() => state.bonus, subject:'RE: LANTERN — MOTTO', body:'QUOD NON LUCET, NON EST.\n\nThey wrote it above the door of an office that no longer exists. Whoever carried the lantern decided what existed.\n\nYou are holding it now. Be careful where you point it.\n\n— E.' },
+  { id:'m2', unlock:() => state.keys.includes('f2'), subject:'RE: LANTERN/002 — RECLASSIFIED', body:'Two copies. One truth. You read the beginnings and counted only the real pages.\n\nThe station at Cointrin has kept its own records, hour after hour, since long before that October. It was never asked. It never lied.\n\nU-4 is not a clearance level. It is a name, written small.\n\nWitness statements are not to be trusted. Neither are witnesses.\n\nFile 003 is being transferred.\n\n— E.' }
+];
+function renderInbox(){
+  $('inbox').innerHTML = MESSAGES.slice().reverse().map(m => {
+    if (!m.unlock()) return `<div class="mail locked"><div class="mh"><b>ENCRYPTED</b><span>pending</span></div><h2>▒▒▒▒▒▒ ▒▒▒ ▒▒▒▒▒▒▒</h2></div>`;
+    const unread = !state.read.includes(m.id);
+    return `<button type="button" class="mail ${unread?'unread':''}" data-m="${m.id}"><div class="mh"><b>FROM: THE ENTITY</b><span>${unread?'NEW':'READ'}</span></div><h2>${esc(m.subject)}</h2><div class="body">${esc(m.body)}</div></button>`;
+  }).join('');
+  const u = MESSAGES.filter(m => m.unlock() && !state.read.includes(m.id)).length;
+  $('unread').textContent = u; $('unread').classList.toggle('on', u>0);
+  $('burgerDot').classList.toggle('on', u>0);
+}
+$('inbox').addEventListener('click', e => {
   const b = e.target.closest('[data-m]'); if (!b) return;
-  b.classList.toggle('open');
-  if (!state.read.includes(b.dataset.m)) { state.read.push(b.dataset.m); save(); setTimeout(refresh, 0); setTimeout(() => document.querySelector(`[data-m="${b.dataset.m}"]`)?.classList.add('open'), 0); }
+  const id = b.dataset.m;
+  if (!state.read.includes(id)) { state.read.push(id); save(); refresh(); document.querySelector(`[data-m="${id}"]`)?.classList.add('open'); }
+  else b.classList.toggle('open');
   haptic();
 });
 
-/* Decoder */
-const caesar = (s,k) => s.replace(/[a-z]/gi, ch => { const b = ch <= 'Z' ? 65 : 97; return String.fromCharCode((ch.charCodeAt(0)-b+k+260)%26+b); });
-const cIn = document.getElementById('cIn'), cShift = document.getElementById('cShift');
-function runCaesar(){
-  const k = +cShift.value; document.getElementById('cVal').textContent = k;
-  document.getElementById('cOut').textContent = caesar(cIn.value, -k);
-  document.getElementById('cList').innerHTML = Array.from({length:25},(_,i)=>`<div><span>${i+1}</span> ${esc(caesar(cIn.value,-(i+1)))}</div>`).join('');
+/* ---------- Evidence locker ---------- */
+function renderList(){
+  const q = $('q').value.trim().toLowerCase();
+  const all = state.notes.filter(n => !q || (n.title+' '+n.body).toLowerCase().includes(q));
+  $('list').innerHTML = all.length ? all.map(n => `<article class="entry"><div class="meta"><span class="no">NOTE</span><span>${esc(n.date)}</span></div><h2>${esc(n.title)}</h2><p>${esc(n.body)}</p><button class="del" type="button" data-del="${esc(n.id)}" aria-label="Delete note">×</button></article>`).join('')
+    : `<div class="empty">${state.notes.length ? 'Nothing matches.' : 'No evidence filed yet. Write down what does not add up.'}</div>`;
 }
-document.getElementById('cAll').onclick = e => { const l = document.getElementById('cList'); l.classList.toggle('on'); e.target.textContent = l.classList.contains('on') ? 'Hide list' : 'Show all 25'; };
-const bIn = document.getElementById('bIn');
+$('q').addEventListener('input', renderList);
+$('list').addEventListener('click', async e => { const id = e.target.closest('[data-del]')?.dataset.del; if (!id) return; state.notes = state.notes.filter(n => n.id !== id); await save(); refresh(); });
+const sheetM = $('sheet');
+$('addBtn').onclick = () => { sheetM.classList.add('on'); setTimeout(()=>$('nt').focus(), 50); };
+$('cancel').onclick = () => sheetM.classList.remove('on');
+sheetM.addEventListener('click', e => { if (e.target === sheetM) sheetM.classList.remove('on'); });
+$('noteForm').onsubmit = async e => {
+  e.preventDefault();
+  state.notes.unshift({ id:String(Date.now()), title:$('nt').value.trim(), body:$('nb').value.trim(), date:new Date().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}).toUpperCase() });
+  await save(); $('nt').value=''; $('nb').value=''; sheetM.classList.remove('on'); refresh(); haptic('ok');
+};
+
+/* ---------- Decoder ---------- */
+const shiftT = (s,k) => s.replace(/[a-z]/gi, ch => { const b = ch <= 'Z' ? 65 : 97; return String.fromCharCode((ch.charCodeAt(0)-b+k+260)%26+b); });
+function runShift(){
+  const k = +$('cShift').value; $('cVal').textContent = k;
+  $('cOut').textContent = shiftT($('cIn').value, -k);
+  $('cList').innerHTML = Array.from({length:25},(_,i)=>`<div><span>${i+1}</span> ${esc(shiftT($('cIn').value,-(i+1)))}</div>`).join('');
+}
+$('cAll').onclick = e => { const l = $('cList'); l.classList.toggle('on'); e.target.textContent = l.classList.contains('on') ? 'Hide list' : 'Show all 25'; };
+function runDiff(){
+  const a = $('d1').value.split(/\s+/).filter(Boolean), b = $('d2').value.split(/\s+/).filter(Boolean);
+  if (!a.length || !b.length) { $('dOut').textContent = 'Differences appear here.'; return; }
+  const out = []; const n = Math.min(a.length, b.length);
+  for (let i=0;i<n;i++) if (a[i] !== b[i]) out.push(`${a[i]}  ≠  ${b[i]}`);
+  $('dOut').textContent = out.length ? out.join('\n') + (a.length!==b.length ? '\n(the copies have a different number of words — compare per sentence)' : '') : 'No differences found.';
+}
 function runBin(){
-  const v = bIn.value.trim();
-  document.getElementById('bOut').textContent = !v ? '' : /^[01\s]+$/.test(v)
+  const v = $('bIn').value.trim();
+  $('bOut').textContent = !v ? '' : /^[01\s]+$/.test(v)
     ? v.split(/\s+/).filter(Boolean).map(b => b.length===8 ? String.fromCharCode(parseInt(b,2)) : '?').join('')
     : [...v].map(c => c.charCodeAt(0).toString(2).padStart(8,'0')).join(' ');
 }
-const MORSE = {A:'.-',B:'-...',C:'-.-.',D:'-..',E:'.',F:'..-.',G:'--.',H:'....',I:'..',J:'.---',K:'-.-',L:'.-..',M:'--',N:'-.',O:'---',P:'.--.',Q:'--.-',R:'.-.',S:'...',T:'-',U:'..-',V:'...-',W:'.--',X:'-..-',Y:'-.--',Z:'--..',0:'-----',1:'.----',2:'..---',3:'...--',4:'....-',5:'.....',6:'-....',7:'--...',8:'---..',9:'----.'};
-const RMORSE = Object.fromEntries(Object.entries(MORSE).map(([a,b]) => [b,a]));
-const mIn = document.getElementById('mIn');
-function runMorse(){
-  const v = mIn.value.trim();
-  document.getElementById('mOut').textContent = !v ? '' : /^[.\-\/\s]+$/.test(v)
-    ? v.split(/\s*\/\s*/).map(w => w.split(/\s+/).filter(Boolean).map(c => RMORSE[c] || '?').join('')).join(' ')
-    : v.toUpperCase().split(/\s+/).map(w => [...w].map(c => MORSE[c] || '').filter(Boolean).join(' ')).join(' / ');
-}
-const markUsed = () => { if (!state.used) { state.used = true; save(); renderProfile(); } };
-cIn.addEventListener('input', () => { runCaesar(); markUsed(); });
-cShift.addEventListener('input', () => { runCaesar(); markUsed(); });
-bIn.addEventListener('input', () => { runBin(); markUsed(); });
-mIn.addEventListener('input', () => { runMorse(); markUsed(); });
-runCaesar(); runBin(); runMorse();
+const markUsed = () => { if (!state.used) { state.used = true; save(); renderDossier(); } };
+['cIn','cShift'].forEach(id => $(id).addEventListener('input', () => { runShift(); markUsed(); }));
+['d1','d2'].forEach(id => $(id).addEventListener('input', () => { runDiff(); markUsed(); }));
+$('bIn').addEventListener('input', () => { runBin(); markUsed(); });
+runShift(); runBin();
 
-/* Dossier: sigil, stats, honours */
+/* ---------- Signatories ---------- */
+const SAMPLE = [ { name:'ARCH-11', s:3 }, { name:'Nightclerk', s:2 }, { name:'Halden', s:2 }, { name:'Vesper', s:1 }, { name:'Mira', s:1 }, { name:'Silent Guest', s:0 } ];
+function renderMembers(){
+  const me = { name:myName+' (you)', s:score(), me:true };
+  const list = [...SAMPLE, me].sort((a,b) => b.s - a.s || (b.me?1:0)-(a.me?1:0));
+  $('members').innerHTML = list.map(m => `<li class="${m.me?'me':''}"><div class="av">${esc(m.name.replace('@','').charAt(0).toUpperCase())}</div><div class="n"><b>${esc(m.name)}</b><small>${rankOf(m.s)}</small></div><div class="s">${m.s} key${m.s===1?'':'s'}</div></li>`).join('');
+}
+
+/* ---------- Personnel file ---------- */
 function hashStr(s){ let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
-function renderSigil(){
-  const rank = Math.min(state.solved.length, 3), seed = hashStr(myName);
-  const n = 5 + rank*2, step = 2 + (seed % (n-3 > 0 ? n-3 : 1));
-  const rot = (seed % 360) * Math.PI/180;
-  const pts = Array.from({length:n}, (_,i) => { const a = rot + i*2*Math.PI/n; return [100+70*Math.cos(a), 100+70*Math.sin(a)]; });
-  let d = '', i = 0; for (let k=0; k<=n; k++) { d += (k?'L':'M') + pts[i][0].toFixed(1)+','+pts[i][1].toFixed(1); i = (i+step)%n; }
-  document.getElementById('sigil').innerHTML = `
-    <circle cx="100" cy="100" r="94" fill="#0b1310" stroke="#25392f" stroke-width="2"/>
-    <circle cx="100" cy="100" r="82" fill="none" stroke="#6cc4a8" stroke-opacity=".3" stroke-dasharray="2 5"/>
-    <path d="${d}" fill="none" stroke="#ece6d4" stroke-width="1.6" stroke-linejoin="round"/>
-    ${pts.map(p => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="4" fill="#6cc4a8"/>`).join('')}
-    <circle cx="100" cy="100" r="${8+rank*3}" fill="#c2382b" opacity=".9"/>`;
-}
-const SEALICON = c => `<svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="16" fill="${c}22" stroke="${c}" stroke-width="1.5"/><polygon points="18,8 26,23 10,23" fill="none" stroke="${c}" stroke-width="1.5"/><circle cx="18" cy="18" r="3" fill="${c}"/></svg>`;
 const BADGES = [
-  { t:'First seal', d:'Break a seal', c:'#6cc4a8', ok:() => state.solved.length >= 1 },
-  { t:'Clear mind', d:'A seal without a hint', c:'#7a8fd6', ok:() => state.solved.some(p => !state.hints.includes(p)) },
-  { t:'Codebreaker', d:'Use the decoder', c:'#b89b5e', ok:() => state.used },
-  { t:'Scribe', d:'Save a note', c:'#d07aa8', ok:() => state.notes.length > 0 },
-  { t:'Listener', d:'Read every unlocked message', c:'#ece6d4', ok:() => unlocked().every(m => state.read.includes(m.id)) && state.solved.length > 0 },
-  { t:'Archivist', d:'Break all seals', c:'#c2382b', ok:() => state.solved.length === PUZZLES.length }
+  { t:'The gap', d:'Recover KEY 01', ok:() => state.keys.includes('f1') },
+  { t:'Two copies', d:'Recover KEY 02', ok:() => state.keys.includes('f2') },
+  { t:'Lantern bearer', d:'Find the motto', ok:() => state.bonus },
+  { t:'First pass', d:'A key on the first try', ok:() => [...state.keys, ...(state.bonus?['bonus']:[])].some(k => !state.tries[k]) },
+  { t:'Office tools', d:'Use the decoder', ok:() => state.used },
+  { t:'Paper trail', d:'File a note', ok:() => state.notes.length > 0 }
 ];
-function renderProfile(){
-  const r = RANKS[Math.min(state.solved.length, RANKS.length-1)];
-  document.getElementById('pRank').textContent = r;
-  document.getElementById('dWho').textContent = myName + ' · ' + r;
-  const cn = document.getElementById('codename'); if (document.activeElement !== cn) cn.value = state.name || (user ? tgName : '');
-  cn.placeholder = 'Choose a codename';
-  document.getElementById('stats').innerHTML = `
-    <div><b>${state.solved.length}/${PUZZLES.length}</b><small>seals</small></div>
-    <div><b>${state.notes.length}</b><small>notes</small></div>
-    <div><b>${BADGES.filter(b=>b.ok()).length}/${BADGES.length}</b><small>badges</small></div>`;
-  document.getElementById('badges').innerHTML = BADGES.map(b => `<div class="badge ${b.ok()?'':'off'}">${SEALICON(b.c)}<div><b>${b.t}</b><small>${b.d}</small></div></div>`).join('');
-  renderSigil();
+function renderDossier(){
+  const r = rankOf(score());
+  $('pRank').textContent = r; $('myRank').textContent = r; $('dWho').textContent = myName + ' · ' + r;
+  $('idStamp').textContent = r.toUpperCase();
+  $('idInit').textContent = (myName.replace('@','').charAt(0) || '?').toUpperCase();
+  $('idNo').textContent = 'ARCH-' + String(hashStr(myName) % 90 + 10);
+  const cn = $('codename'); if (document.activeElement !== cn) cn.value = state.name || (user ? tgName : ''); cn.placeholder = 'Choose a codename';
+  $('stats').innerHTML = `<div><b>${state.keys.length}/2</b><small>keys</small></div><div><b>${state.bonus?1:0}/1</b><small>bonus</small></div><div><b>${state.notes.length}</b><small>notes</small></div>`;
+  $('badges').innerHTML = BADGES.map(b => `<div class="badge ${b.ok()?'on':'off'}"><b>${b.t}</b><small>${b.d}</small></div>`).join('');
 }
-document.getElementById('codename').addEventListener('change', e => {
-  state.name = e.target.value.trim(); myName = state.name || tgName;
-  document.getElementById('me').textContent = myName; save(); refresh(); haptic('ok');
-});
+$('codename').addEventListener('change', e => { state.name = e.target.value.trim(); myName = state.name || tgName; $('me').textContent = myName; save(); refresh(); haptic('ok'); });
 
+/* ---------- Navigation ---------- */
+const drawer = $('drawer'), scrim = $('scrim');
+function setDrawer(open){ drawer.classList.toggle('open', open); scrim.classList.toggle('on', open); drawer.setAttribute('aria-hidden', String(!open)); }
+function go(v, keep){
+  const tabV = v === 'file' ? 'files' : v;
+  document.querySelectorAll('nav.tabs button, #drawer .it[data-v]').forEach(x => x.classList.toggle('on', x.dataset.v===tabV));
+  document.querySelectorAll('.view').forEach(x => x.classList.toggle('on', x.id==='v-'+v));
+  setDrawer(false); window.scrollTo(0,0); haptic();
+  try { if (inTG && tg.BackButton) { v === 'file' ? tg.BackButton.show() : tg.BackButton.hide(); } } catch(e){}
+}
+try { if (inTG && tg.BackButton) tg.BackButton.onClick(() => go('files')); } catch(e){}
+document.querySelectorAll('nav.tabs button, #drawer .it[data-v]').forEach(b => b.onclick = () => go(b.dataset.v));
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) go(g.dataset.go); });
+$('burger').onclick = () => setDrawer(true);
+scrim.onclick = () => setDrawer(false);
+document.addEventListener('keydown', e => { if (e.key==='Escape') { setDrawer(false); sheetM.classList.remove('on'); } });
+let sx = null;
+document.addEventListener('touchstart', e => { sx = e.touches[0].clientX; }, { passive:true });
+document.addEventListener('touchend', e => { if (sx === null) return; const dx = e.changedTouches[0].clientX - sx; if (dx < -60 && drawer.classList.contains('open')) setDrawer(false); if (dx > 70 && sx < 30) setDrawer(true); sx = null; }, { passive:true });
 document.addEventListener('click', e => {
   const a = e.target.closest('[data-group]'); if (!a) return;
   if (inTG && tg.openTelegramLink) { e.preventDefault(); haptic(); try { tg.openTelegramLink(a.href); } catch(err){ location.href = a.href; } }
 });
 
-function refresh(){ renderProgress(); renderList(); renderMembers(); renderInbox(); renderProfile(); }
+function refresh(){ renderFolders(); renderInbox(); renderList(); renderMembers(); renderDossier(); }
 
-/* Boot sequence */
-const lines = ['> connecting to the archive…','> channel encrypted ✓', inTG ? '> identity confirmed via Telegram ✓' : '> <span class="r">identity unknown — guest mode</span>','> loading seals…','> welcome, '+esc(myName)+'.'];
-const bt = document.getElementById('bootText');
-let li = 0;
+/* ---------- Boot ---------- */
+const lines = ['CLASSIFICATION: NOT FILED','','> connecting to node CA-02…','> session 4417-ARC restored', inTG ? '> signatory confirmed via Telegram' : '> <span class="r">signatory unknown — visitor access</span>','> loading case LANTERN…',''];
+const bt = $('bootText'); let li = 0;
 const reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
-function step(){
-  if (li >= lines.length){ setTimeout(()=>document.getElementById('boot').classList.add('gone'), 450); return; }
-  bt.innerHTML += lines[li++] + '\n'; setTimeout(step, reduce ? 60 : 380);
-}
+function step(){ if (li >= lines.length){ setTimeout(()=>$('boot').classList.add('gone'), 500); return; } bt.innerHTML += lines[li++] + '\n'; setTimeout(step, reduce ? 60 : 340); }
 
 (async () => {
-  try { const raw = await store.get('archief_v1'); if (raw){ const s = JSON.parse(raw); for (const k of Object.keys(state)) if (s[k] !== undefined) state[k] = s[k]; } } catch(e){}
-  if (state.name) { myName = state.name; document.getElementById('me').textContent = myName; }
-  lines[lines.length-1] = '> welcome, '+esc(myName)+'.';
-  renderTerminal(); refresh();
-  step();
+  try { const raw = await store.get(KEY); if (raw){ const s = JSON.parse(raw); for (const k of Object.keys(state)) if (s[k] !== undefined) state[k] = s[k]; } } catch(e){}
+  if (state.name) myName = state.name;
+  $('me').textContent = myName;
+  lines.push('> welcome, '+esc(myName)+'.');
+  refresh(); step();
 })();
 }
 </script>
